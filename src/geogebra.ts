@@ -124,9 +124,14 @@ function stripDataUrl(s: string): string {
  * 实测：GeoGebra 的 evalCommand 对这类命令返回 **false**，但副作用完全生效
  * （SetLineStyle 让 getLineStyle 从 0 变 1、SetColor 改了颜色、SetLineThickness 改了线宽）。
  * 早期版本把它们当成「执行失败」，进而触发整板回滚 —— 一条样式命令就能让画板变空。
+ *
+ * 前缀后必须用 `[A-Za-z]*(?:\s*\(|$)`，不能用 `\b`：`\b` 要求前缀后是单词边界，
+ * 而 SetColor / ShowLabel / ZoomIn 的前缀后紧跟字母，没有边界 → 一条都不匹配，
+ * 所有样式命令都会被判成「失败」回灌给模型（模型会反复重发样式命令）。
+ * 回归测试：node scripts/test-script-command.mjs
  */
 const SCRIPT_COMMAND =
-  /^(Set|Show|Hide|Delete|Rename|Toggle|Zoom|Center|Move|Pan|Play|Pause|Start|Stop|Clear|Select|Unselect|Redraw|Animation|LabelColor|LabelPosition|CopyToClipboard|PasteFromClipboard|ExportToClipboard|SetActiveView|SetConstructionStep)\b/i;
+  /^(Set|Show|Hide|Delete|Rename|Toggle|Zoom|Center|Move|Pan|Play|Pause|Start|Stop|Clear|Select|Unselect|Redraw|Animation|LabelColor|LabelPosition|CopyToClipboard|PasteFromClipboard|ExportToClipboard|SetActiveView|SetConstructionStep)[A-Za-z]*(?:\s*\(|$)/i;
 
 /**
  * GeoGebra 自动分配给无名对象的标签池：单个小写字母（f、g、h…），

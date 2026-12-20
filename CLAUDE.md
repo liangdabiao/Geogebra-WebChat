@@ -57,3 +57,4 @@ edgeone makers deploy -n geogebra-webchat   # 部署到 EdgeOne
 8. 云函数成功响应**不要**退回 `new Headers(upstream.headers)` + `new Response(upstream.body)`：实测 EdgeOne 线上返回 200 但 body 为空，本地 `makers dev` 却正常。必须只透传 `content-type` / `cache-control` 等安全头（剔除 `transfer-encoding` / `content-length` / `connection`），并用惰性 `ReadableStream` 包一层上游 body，SSE 才不丢
 9. 前端判断「是否仍在使用服务端注入的 Key」要对比云函数 GET 下发的 `baseURL` host（`usesServerEndpoint`），不要硬编码 `ai-gateway.edgeone.link`；换默认服务商时同步升级 `LS_*` 前缀，让老访客 localStorage 里的旧端点 / 模型名失效
 10. 云函数里别再用 `body` 声明新变量（转发请求体已有 `let body`）——CLI 的 Babel 构建会直接报 `Identifier 'body' has already been declared` 并导致部署失败
+11. `src/geogebra.ts` 的 `SCRIPT_COMMAND` 前缀后必须写 `[A-Za-z]*(?:\s*\(|$)`，**不能写 `\b`**——SetColor / ShowLabel / ZoomIn 的前缀后紧跟字母、没有单词边界，写 `\b` 会让所有样式命令被判成"执行失败"回灌给模型（实际副作用已生效）。回归测试：`node scripts/test-script-command.mjs`
