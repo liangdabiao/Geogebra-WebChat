@@ -466,6 +466,7 @@ Cloudflare 免费版没有中国大陆节点，`pages.dev` 和自定义域在国
 - [开发笔记（排障与实现细节）](doc/开发笔记.md)
 - [GeoGebra Apps 嵌入说明](doc/GeoGebra%20Apps%20Embedding.md)
 - [公式处理笔记](doc/公式处理.md)
+- 特别致谢 https://linux.do 社区
 
 ## 许可证
 
